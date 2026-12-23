@@ -1,0 +1,787 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090a0b">
+  <meta name="description" content="JSPR Tweaks — free Windows performance tools for your gaming setup. No registration required.">
+  <title>JSPR Tweaks — Unleash Your Gaming Performance</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --black: #090a0b;
+      --charcoal: #111315;
+      --panel: #0e1012;
+      --orange: #ff842d;
+      --white: #f2f2f0;
+      --gray: #929493;
+      --line: rgba(146, 148, 147, 0.24);
+      --mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      height: 100%;
+      background: var(--black);
+      color: var(--white);
+      font: 14px/1.6 Inter, Arial, sans-serif;
+      overflow: hidden;
+    }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; cursor: pointer; }
+    .app {
+      display: grid;
+      grid-template-rows: 64px 1fr;
+      height: 100vh;
+      height: 100dvh;
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 clamp(16px, 4vw, 40px);
+      border-bottom: 1px solid var(--line);
+      background: rgba(9, 10, 11, 0.96);
+      backdrop-filter: blur(12px);
+      z-index: 20;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.06em;
+    }
+    .brand-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: var(--orange);
+      color: var(--black);
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      font-weight: 800;
+    }
+    .brand b { color: var(--orange); }
+    .brand small {
+      display: block;
+      margin-top: 2px;
+      color: var(--gray);
+      font: 8px var(--mono);
+      letter-spacing: 0.16em;
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .nav-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--gray);
+      border-radius: 8px;
+      padding: 8px 14px;
+      font: 600 11px var(--mono);
+      letter-spacing: 0.06em;
+      transition: color 0.15s, background 0.15s, border-color 0.15s;
+    }
+    .nav-btn:hover { color: var(--white); background: rgba(255, 255, 255, 0.04); }
+    .nav-btn.active {
+      color: var(--orange);
+      background: rgba(255, 132, 45, 0.1);
+      border-color: rgba(255, 132, 45, 0.35);
+    }
+    .nav-cta {
+      margin-left: 8px;
+      background: var(--orange);
+      color: var(--black);
+      border: 0;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font: 700 10px var(--mono);
+      letter-spacing: 0.06em;
+    }
+    .nav-cta:hover { filter: brightness(1.05); }
+    .menu {
+      display: none;
+      background: var(--charcoal);
+      color: var(--white);
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      padding: 8px 11px;
+    }
+    .stage {
+      position: relative;
+      overflow: hidden;
+      background: var(--black);
+    }
+    .page {
+      position: absolute;
+      inset: 0;
+      overflow: auto;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      padding: clamp(20px, 4vw, 48px);
+    }
+    .page.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+    .kicker {
+      color: var(--orange);
+      font: 10px var(--mono);
+      letter-spacing: 0.13em;
+      margin-bottom: 12px;
+    }
+    h1 {
+      font-size: clamp(42px, 7vw, 88px);
+      line-height: 0.9;
+      letter-spacing: -0.08em;
+      margin: 0 0 18px;
+    }
+    h1 span, h2 span { color: var(--orange); }
+    h2 {
+      font-size: clamp(28px, 4vw, 48px);
+      line-height: 1;
+      letter-spacing: -0.06em;
+      margin: 0 0 14px;
+    }
+    .muted { color: var(--gray); }
+    .tagline {
+      font: 11px var(--mono);
+      letter-spacing: 0.12em;
+      margin: 0 0 10px;
+    }
+    .description {
+      max-width: 520px;
+      color: var(--gray);
+      line-height: 1.8;
+    }
+    .facts {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      margin-top: 22px;
+      color: var(--gray);
+      font: 9px var(--mono);
+    }
+    .facts i {
+      width: 3px;
+      height: 3px;
+      border-radius: 100%;
+      background: var(--orange);
+    }
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      margin-top: 24px;
+    }
+    .download-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 48px;
+      padding: 0 18px;
+      border: 0;
+      border-radius: 8px;
+      background: var(--orange);
+      color: var(--black);
+      font: 700 11px var(--mono);
+      letter-spacing: 0.05em;
+      text-decoration: none;
+    }
+    .download-btn:hover { filter: brightness(1.06); }
+    .ghost-btn {
+      background: transparent;
+      border: 1px solid var(--line);
+      color: var(--gray);
+      border-radius: 8px;
+      min-height: 48px;
+      padding: 0 16px;
+      font: 600 10px var(--mono);
+      letter-spacing: 0.05em;
+    }
+    .ghost-btn:hover { color: var(--white); border-color: rgba(255, 255, 255, 0.25); }
+
+    /* HOME */
+    .home-grid {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 40px;
+      align-items: center;
+      min-height: calc(100% - 20px);
+    }
+    .home-visual {
+      position: relative;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      overflow: hidden;
+      background: #0a0b0d;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45);
+    }
+    .home-visual img {
+      display: block;
+      width: 100%;
+      height: auto;
+      vertical-align: middle;
+    }
+    .home-visual .caption {
+      position: absolute;
+      left: 12px;
+      bottom: 12px;
+      background: rgba(9, 10, 11, 0.85);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 6px 10px;
+      color: var(--gray);
+      font: 8px var(--mono);
+      letter-spacing: 0.08em;
+    }
+
+    /* FEATURES */
+    .features-wrap {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    .features {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border-top: 1px solid var(--line);
+      border-left: 1px solid var(--line);
+      margin-top: 28px;
+    }
+    .feature {
+      min-height: 170px;
+      padding: 18px;
+      border-right: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      background: var(--panel);
+      transition: background 0.15s;
+    }
+    .feature:hover { background: var(--charcoal); }
+    .feature small { color: var(--gray); font: 9px var(--mono); }
+    .feature-icon { color: var(--orange); float: right; font-size: 16px; }
+    .feature h3 { font-size: 14px; margin: 24px 0 8px; }
+    .feature p { margin: 0; color: var(--gray); font-size: 12px; line-height: 1.65; }
+    .footnote { margin-top: 16px; color: var(--gray); font-size: 11px; }
+
+    /* PREVIEW */
+    .preview-wrap {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 0.7fr 1.3fr;
+      gap: 36px;
+      align-items: center;
+      min-height: calc(100% - 20px);
+    }
+    .preview-shot {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      overflow: hidden;
+      background: #0a0b0d;
+      box-shadow: 0 25px 70px rgba(0, 0, 0, 0.4);
+      cursor: zoom-in;
+    }
+    .preview-shot img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    .preview-note {
+      margin-top: 10px;
+      color: var(--gray);
+      font: 9px var(--mono);
+      letter-spacing: 0.08em;
+    }
+
+    /* DOWNLOAD */
+    .download-wrap {
+      max-width: 1000px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 300px;
+      gap: 36px;
+      align-items: center;
+      min-height: calc(100% - 20px);
+    }
+    .status {
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--charcoal);
+    }
+    .status small { color: var(--gray); font: 8px var(--mono); }
+    .status strong { display: block; font-size: 32px; margin: 14px 0 4px; }
+    .status p { font-size: 12px; margin: 0; color: var(--gray); }
+    .status-row {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 10px;
+      font: 9px var(--mono);
+      color: var(--gray);
+    }
+    .status-row b { color: var(--white); }
+    .status-row b.ok { color: var(--orange); }
+    .safety {
+      margin-top: 22px;
+      padding: 18px 18px 16px;
+      border: 1px solid rgba(255, 132, 45, 0.35);
+      border-radius: 10px;
+      background: rgba(255, 132, 45, 0.06);
+      max-width: 560px;
+    }
+    .safety h3 {
+      margin: 0 0 10px;
+      font-size: 12px;
+      color: var(--orange);
+      letter-spacing: 0.06em;
+      font-family: var(--mono);
+      font-weight: 700;
+    }
+    .safety p {
+      margin: 0 0 10px;
+      color: var(--gray);
+      font-size: 12px;
+      line-height: 1.75;
+    }
+    .safety p:last-child { margin-bottom: 0; }
+    .safety strong { color: var(--white); }
+    .safety ol {
+      margin: 0 0 10px;
+      padding-left: 18px;
+      color: var(--gray);
+      font-size: 12px;
+      line-height: 1.75;
+    }
+    .safety li { margin-bottom: 4px; }
+    .safety li strong { color: var(--white); }
+    .vt-proof {
+      margin-top: 16px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      overflow: hidden;
+      background: #0a0b0d;
+      max-width: 540px;
+      display: none;
+    }
+    .vt-proof.visible { display: block; }
+    .vt-proof img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    .vt-proof .caption {
+      padding: 8px 12px;
+      color: var(--gray);
+      font: 8px var(--mono);
+      letter-spacing: 0.08em;
+      border-top: 1px solid var(--line);
+    }
+
+    /* FAQ */
+    .faq-wrap {
+      max-width: 1000px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 0.7fr 1.3fr;
+      gap: 40px;
+    }
+    .faq details {
+      border-top: 1px solid var(--line);
+      padding: 14px 0;
+    }
+    .faq details:last-child { border-bottom: 1px solid var(--line); }
+    .faq summary {
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      list-style: none;
+    }
+    .faq summary::-webkit-details-marker { display: none; }
+    .faq details p {
+      color: var(--gray);
+      font-size: 12px;
+      line-height: 1.8;
+      margin: 8px 0 0;
+    }
+
+    /* MODAL */
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(0, 0, 0, 0.92);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .modal.open { display: flex; }
+    .modal-inner {
+      width: min(1100px, 96vw);
+      position: relative;
+    }
+    .modal-inner img {
+      width: 100%;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      display: block;
+    }
+    .close {
+      position: absolute;
+      right: 0;
+      top: -48px;
+      background: var(--charcoal);
+      border: 1px solid var(--line);
+      color: var(--white);
+      border-radius: 50%;
+      width: 38px;
+      height: 38px;
+      font-size: 20px;
+    }
+    .modal-label {
+      text-align: center;
+      color: var(--gray);
+      font: 9px var(--mono);
+      margin-top: 12px;
+      letter-spacing: 0.08em;
+    }
+
+    @media (max-width: 980px) {
+      .home-grid,
+      .preview-wrap,
+      .download-wrap,
+      .faq-wrap {
+        grid-template-columns: 1fr;
+        gap: 28px;
+      }
+      .features { grid-template-columns: repeat(2, 1fr); }
+      .home-visual { order: -1; }
+    }
+    @media (max-width: 700px) {
+      html, body { overflow: auto; }
+      .app { height: auto; min-height: 100vh; }
+      .stage { min-height: calc(100vh - 64px); }
+      .page {
+        position: relative;
+        inset: auto;
+        display: none;
+        opacity: 1;
+        transform: none;
+        pointer-events: auto;
+        min-height: calc(100vh - 64px);
+      }
+      .page.active { display: block; }
+      .header { height: 60px; }
+      .nav {
+        display: none;
+        position: absolute;
+        top: 60px;
+        left: 0;
+        right: 0;
+        padding: 10px 16px 16px;
+        background: var(--charcoal);
+        border-bottom: 1px solid var(--line);
+        flex-direction: column;
+        align-items: stretch;
+        gap: 4px;
+      }
+      .nav.open { display: flex; }
+      .nav-btn, .nav-cta { width: 100%; text-align: left; }
+      .menu { display: block; }
+      .features { grid-template-columns: 1fr 1fr; }
+      .feature { min-height: 150px; padding: 14px; }
+      .feature h3 { font-size: 13px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *:before, *:after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <a href="#home" class="brand" data-page="home">
+        <span class="brand-mark">ϟ</span>
+        <span>JSPR<b>.</b><small>TWEAKS</small></span>
+      </a>
+      <nav class="nav" id="navigation" aria-label="Main navigation">
+        <button class="nav-btn active" data-page="home" type="button">HOME</button>
+        <button class="nav-btn" data-page="features" type="button">FEATURES</button>
+        <button class="nav-btn" data-page="preview" type="button">PREVIEW</button>
+        <button class="nav-btn" data-page="faq" type="button">FAQ</button>
+        <button class="nav-btn" data-page="download" type="button">DOWNLOAD</button>
+        <a class="nav-cta" href="JSPR-Tweaks.exe" download="JSPR-Tweaks.exe">FREE DOWNLOAD FOR WINDOWS ↓</a>
+      </nav>
+      <button class="menu" id="menu" aria-label="Open menu" aria-expanded="false">☰</button>
+    </header>
+
+    <main class="stage">
+      <!-- HOME -->
+      <section class="page active" id="page-home" data-page="home">
+        <div class="home-grid">
+          <div>
+            <div class="kicker">— WINDOWS PERFORMANCE CONSOLE · V1.0.0</div>
+            <h1>JSPR<br><span>TWEAKS</span></h1>
+            <div class="tagline">UNLEASH YOUR GAMING PERFORMANCE.</div>
+            <p class="description">Optimize your Windows experience, reduce unnecessary background activity and get your system ready for gaming with JSPR Tweaks.</p>
+            <div class="btn-row">
+              <a class="download-btn" href="JSPR-Tweaks.exe" download="JSPR-Tweaks.exe">FREE DOWNLOAD FOR WINDOWS ↓</a>
+              <button class="ghost-btn" type="button" data-page="features">EXPLORE FEATURES →</button>
+            </div>
+            <div class="facts">
+              <span>100% FREE</span><i></i>
+              <span>WINDOWS</span><i></i>
+              <span>NO REGISTRATION</span><i></i>
+              <span>SAFE · ANTIVIRUS ON</span>
+            </div>
+            <div class="safety" style="margin-top:18px;">
+              <h3>✓ SAFE TO USE</h3>
+              <p><strong>JSPR Tweaks is safe.</strong> Antivirus and Windows Defender can stay on — you do not need to turn them off.</p>
+            </div>
+          </div>
+          <div class="home-visual">
+            <img src="app-preview.png" alt="JSPR Tweaks app interface — system overview">
+            <div class="caption">REAL APP UI · LIVE OVERVIEW</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- FEATURES -->
+      <section class="page" id="page-features" data-page="features">
+        <div class="features-wrap">
+          <div class="kicker">THE TOOLKIT / 01</div>
+          <h2>Less clutter.<br><span>More control.</span></h2>
+          <p class="description">Practical controls for your Windows gaming setup — switch pages above, no endless scrolling required.</p>
+          <div class="features">
+            <article class="feature">
+              <small>01</small><span class="feature-icon">◉</span>
+              <h3>FPS &amp; Game Boost</h3>
+              <p>Game Mode, CPU profiles and verifiable gaming settings. No promised FPS numbers.</p>
+            </article>
+            <article class="feature">
+              <small>02</small><span class="feature-icon">⌘</span>
+              <h3>CPU Optimizer</h3>
+              <p>Manage CPU power behavior, core parking and performance profiles.</p>
+            </article>
+            <article class="feature">
+              <small>03</small><span class="feature-icon">▣</span>
+              <h3>GPU Optimizer</h3>
+              <p>View detected graphics hardware, driver details and available utilization data.</p>
+            </article>
+            <article class="feature">
+              <small>04</small><span class="feature-icon">⌁</span>
+              <h3>Live System Monitor</h3>
+              <p>Keep an eye on CPU activity with a live graph and system overview.</p>
+            </article>
+            <article class="feature">
+              <small>05</small><span class="feature-icon">◷</span>
+              <h3>Startup &amp; Background Apps</h3>
+              <p>Review startup entries and manage unnecessary background activity.</p>
+            </article>
+            <article class="feature">
+              <small>06</small><span class="feature-icon">⚙</span>
+              <h3>Windows Tweaks</h3>
+              <p>Apply selected Windows settings with explanations and backup support.</p>
+            </article>
+            <article class="feature">
+              <small>07</small><span class="feature-icon">↺</span>
+              <h3>Backup &amp; Restore</h3>
+              <p>Create backups before changes and restore supported settings.</p>
+            </article>
+            <article class="feature">
+              <small>08</small><span class="feature-icon">↯</span>
+              <h3>One-click actions</h3>
+              <p>Apply or disable supported tweaks together. RAM boost remains manual.</p>
+            </article>
+          </div>
+          <p class="footnote">Changes can be reviewed and backed up. No guaranteed performance gains are claimed.</p>
+          <div class="btn-row">
+            <a class="download-btn" href="JSPR-Tweaks.exe" download="JSPR-Tweaks.exe">FREE DOWNLOAD FOR WINDOWS ↓</a>
+            <button class="ghost-btn" type="button" data-page="preview">VIEW APP PREVIEW →</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- PREVIEW -->
+      <section class="page" id="page-preview" data-page="preview">
+        <div class="preview-wrap">
+          <div>
+            <div class="kicker">INSIDE THE CONSOLE / 02</div>
+            <h2>TAKE A LOOK<br><span>INSIDE.</span></h2>
+            <p class="description">Real interface from JSPR Tweaks — dark workspace with live system control, CPU/RAM metrics, active tweaks and system score. Click the image to enlarge.</p>
+            <div class="btn-row">
+              <a class="download-btn" href="JSPR-Tweaks.exe" download="JSPR-Tweaks.exe">FREE DOWNLOAD FOR WINDOWS ↓</a>
+              <button class="ghost-btn" type="button" data-page="download">GO TO DOWNLOAD →</button>
+            </div>
+          </div>
+          <div>
+            <button class="preview-shot" id="open-preview" type="button" aria-label="Open enlarged app preview">
+              <img src="app-preview.png" alt="JSPR Tweaks — Workspace Übersicht with system metrics">
+            </button>
+            <div class="preview-note">REAL APP SCREENSHOT — CLICK TO ENLARGE</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- DOWNLOAD -->
+      <section class="page" id="page-download" data-page="download">
+        <div class="download-wrap">
+          <div>
+            <div class="kicker">YOUR NEXT SESSION STARTS HERE / 03</div>
+            <h2>READY TO BOOST<br>YOUR <span>PC?</span></h2>
+            <p class="description">Get JSPR Tweaks today. Completely free. No subscriptions. No unnecessary complications. One click downloads the Windows executable.</p>
+            <div class="btn-row">
+              <a class="download-btn" href="JSPR-Tweaks.exe" download="JSPR-Tweaks.exe">FREE DOWNLOAD FOR WINDOWS ↓</a>
+              <button class="ghost-btn" type="button" data-page="faq">READ FAQ →</button>
+            </div>
+            <div class="facts">
+              <span>EXE INCLUDED</span><i></i>
+              <span>~24 MB</span><i></i>
+              <span>NO ACCOUNT</span>
+            </div>
+            <div class="safety">
+              <h3>✓ SAFE TO USE</h3>
+              <p><strong>JSPR Tweaks is safe.</strong> It is a local Windows performance tool. Antivirus and Windows Defender can stay on — you do not need to turn them off.</p>
+              <p>No account, no online activation, no hidden installs. Download, run, use.</p>
+            </div>
+            <div class="vt-proof" id="vt-proof">
+              <img id="vt-img" src="" alt="VirusTotal scan result for JSPR Tweaks">
+              <div class="caption">VIRUSTOTAL SCAN — PROOF THE FILE IS CLEAN</div>
+            </div>
+          </div>
+          <aside class="status">
+            <small>RELEASE INFO · READY</small>
+            <strong>v1.0.0</strong>
+            <p>Compiled Windows executable is available for download.</p>
+            <hr style="border:0;border-top:1px solid var(--line);margin:16px 0">
+            <div class="status-row"><span>DOWNLOAD STATUS</span><b class="ok">READY</b></div>
+            <div class="status-row"><span>LICENSE</span><b>FREE</b></div>
+            <div class="status-row"><span>PLATFORM</span><b>WINDOWS</b></div>
+            <div class="status-row"><span>ANTIVIRUS</span><b class="ok">LEAVE ON</b></div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- FAQ -->
+      <section class="page" id="page-faq" data-page="faq">
+        <div class="faq-wrap">
+          <div>
+            <div class="kicker">GOOD TO KNOW / 04</div>
+            <h2>QUESTIONS?<br><span>ANSWERED.</span></h2>
+            <p class="description">Clear answers — no guesswork.</p>
+            <div class="btn-row">
+              <a class="download-btn" href="JSPR-Tweaks.exe" download="JSPR-Tweaks.exe">FREE DOWNLOAD FOR WINDOWS ↓</a>
+            </div>
+          </div>
+          <div class="faq">
+            <details>
+              <summary>Is JSPR Tweaks free?</summary>
+              <p>Yes. JSPR Tweaks is free. No account or registration is required.</p>
+            </details>
+            <details>
+              <summary>Which Windows versions are supported?</summary>
+              <p>Designed for modern Windows. Check the release notes after download if you need a specific version range.</p>
+            </details>
+            <details>
+              <summary>Do I need an account?</summary>
+              <p>No account or registration is required.</p>
+            </details>
+            <details>
+              <summary>How do I install JSPR Tweaks?</summary>
+              <p>Click <strong>Free Download for Windows</strong>, save the EXE, then run it. Create a system backup before applying tweaks.</p>
+            </details>
+            <details>
+              <summary>Is JSPR Tweaks safe to use?</summary>
+              <p><strong>Yes.</strong> It is a local performance tool. Antivirus and Windows Defender can stay on. The app uses reversible tweaks and backups; still create a backup before changing system options.</p>
+            </details>
+            <details>
+              <summary>Do I need to disable antivirus?</summary>
+              <p><strong>No.</strong> Keep antivirus and Windows Defender on. Disabling security software is not required.</p>
+            </details>
+            <details>
+              <summary>How should I install it step by step?</summary>
+              <p>1) Click <strong>Free Download for Windows</strong>. 2) Open the downloaded EXE. 3) Use the app; create a backup before applying tweaks.</p>
+            </details>
+            <details>
+              <summary>How can I report a bug?</summary>
+              <p>No dedicated support address is listed in the current package. Use your preferred contact channel if one is provided with the release.</p>
+            </details>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="App preview">
+    <div class="modal-inner">
+      <button class="close" id="close-preview" aria-label="Close preview" type="button">×</button>
+      <img src="app-preview.png" alt="JSPR Tweaks app — full interface preview">
+      <div class="modal-label">REAL APP UI — JSPR TWEAKS WORKSPACE</div>
+    </div>
+  </div>
+
+  <script>
+    const pages = Array.from(document.querySelectorAll('.page'));
+    const navBtns = Array.from(document.querySelectorAll('[data-page]'));
+    const navigation = document.getElementById('navigation');
+    const menu = document.getElementById('menu');
+    const modal = document.getElementById('modal');
+
+    function showPage(name) {
+      pages.forEach(p => p.classList.toggle('active', p.dataset.page === name));
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.page === name);
+      });
+      navigation.classList.remove('open');
+      menu.setAttribute('aria-expanded', 'false');
+      menu.setAttribute('aria-label', 'Open menu');
+      window.scrollTo(0, 0);
+      const active = document.querySelector('.page.active');
+      if (active) active.scrollTop = 0;
+    }
+
+    navBtns.forEach(el => {
+      el.addEventListener('click', (e) => {
+        const page = el.dataset.page;
+        if (!page) return;
+        if (el.tagName === 'A' && el.getAttribute('href') && el.getAttribute('href').startsWith('#')) {
+          e.preventDefault();
+        }
+        if (el.tagName === 'BUTTON' || (el.tagName === 'A' && el.dataset.page)) {
+          e.preventDefault();
+          showPage(page);
+        }
+      });
+    });
+
+    menu.addEventListener('click', () => {
+      const open = navigation.classList.toggle('open');
+      menu.setAttribute('aria-expanded', String(open));
+      menu.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    });
+
+    document.getElementById('open-preview').addEventListener('click', () => modal.classList.add('open'));
+    document.getElementById('close-preview').addEventListener('click', () => modal.classList.remove('open'));
+    modal.addEventListener('click', (event) => {
+      if (event.target === modal) modal.classList.remove('open');
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') modal.classList.remove('open');
+    });
+  </script>
+</body>
+</html>
